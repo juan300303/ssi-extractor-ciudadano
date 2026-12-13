@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SSI Extractor - Plataforma de Extracción MEF</title>
+    <meta
+      name="description"
+      content="Plataforma web inspirada en el Sistema de Seguimiento de Inversiones (SSI) del MEF para selección granular de secciones y extracción masiva de CUIs con Playwright."
+    />
+    <meta property="og:title" content="SSI Extractor - Plataforma de Extracción MEF" />
+    <meta
+      property="og:description"
+      content="Selección modular de secciones SSI, carga masiva de 192+ CUIs por texto o Excel, cierre automático de alertas y despliegue gratuito en AWS."
+    />
+    <meta property="og:type" content="website" />
+    <link id="favicon-link" rel="icon" type="image/png" href="logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Institutional Header (Plataforma + MEF + AWS, sin logo ANIN) -->
+      <header class="mef-header">
+        <div class="mef-header-inner">
+          <!-- Brand Zone: Original Platform Logo + SSI Title -->
+          <div class="ssi-center-brand">
+            <div class="platform-original-logo" aria-hidden="true">
+              <svg viewBox="0 0 44 44" width="42" height="42" fill="none">
+                <rect x="2" y="2" width="40" height="40" rx="7" fill="#002A5C" />
+                <rect x="6" y="6" width="32" height="5" rx="1.5" fill="#C8102E" />
+                <path
+                  d="M12 15v8m0 0l-3.5-3.5M12 23l3.5-3.5"
+                  stroke="#10B981"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <rect x="9" y="28" width="6" height="9" rx="1" fill="#38BDF8" />
+                <rect x="19" y="22" width="6" height="15" rx="1" fill="#F59E0B" />
+                <rect x="29" y="16" width="6" height="21" rx="1" fill="#FFFFFF" />
+              </svg>
+            </div>
+            <div class="ssi-title-stack">
+              <div class="ssi-brand-kicker" data-i18n="header.platformBrand">
+                Inversión Abierta · Extractor SSI
+              </div>
+              <h1 class="ssi-main-title" data-i18n="header.ssiTitle">
+                SISTEMA DE SEGUIMIENTO DE INVERSIONES
+              </h1>
+            </div>
+          </div>
+
+          <!-- Institutional Logos Strip: MEF + AWS -->
+          <div class="institutional-logos" aria-label="Entidades e Infraestructura">
+            <!-- MEF Logo -->
+            <div class="partner-logo-item" title="Ministerio de Economía y Finanzas (MEF)">
+              <svg viewBox="0 0 32 36" width="24" height="28" fill="none" aria-hidden="true">
+                <path
+                  d="M16 2C10 2 5 6.5 5 12.5v8.5c0 7.5 4.5 12 11 14 6.5-2 11-6.5 11-14v-8.5C27 6.5 22 2 16 2Z"
+                  fill="#F4E6C1"
+                  stroke="#9A7B2C"
+                  stroke-width="1.4"
+                />
+                <path d="M7 12.5h9v8.5H7v-8.5Z" fill="#0EA5E9" opacity="0.32" />
+                <path d="M16 12.5h9v8.5h-9v-8.5Z" fill="#F59E0B" opacity="0.35" />
+                <path d="M7 21h18c0 5-3.5 9-9 11-5.5-2-9-6-9-11Z" fill="#C8102E" opacity="0.85" />
+              </svg>
+              <div class="peru-mef-block">
+                <span class="peru-red-box">PERÚ</span>
+                <span class="mef-ministry-text" data-i18n="header.ministry">
+                  Ministerio de Economía y Finanzas
+                </span>
+              </div>
+            </div>
+
+            <!-- AWS Logo -->
+            <div class="partner-logo-item aws-logo-box" title="Amazon Web Services (AWS)">
+              <svg viewBox="0 0 58 34" width="48" height="28" fill="none" aria-hidden="true">
+                <text
+                  x="6"
+                  y="19"
+                  font-family="Plus Jakarta Sans, sans-serif"
+                  font-weight="700"
+                  font-size="18"
+                  class="aws-wordmark"
+                >
+                  aws
+                </text>
+                <path
+                  d="M7 23.5c11 6.5 29 6.5 41 0.5"
+                  stroke="#FF9900"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M44 21.5l5 2-2.2 4.6"
+                  stroke="#FF9900"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="aws-caption" data-i18n="header.awsCaption">Capa Gratuita</span>
+            </div>
+          </div>
+
+          <!-- Utility Controls: Language & Dark Mode -->
+          <div class="header-utility-controls">
+            <label class="sr-only" for="lang-select" data-i18n="header.languageLabel">Idioma</label>
+            <select id="lang-select" class="utility-select" aria-label="Idioma">
+              <option value="es">Español (ES)</option>
+              <option value="en">English (EN)</option>
+              <option value="qu">Runasimi (QU)</option>
+              <option value="ay">Aymar aru (AY)</option>
+            </select>
+
+            <button
+              id="theme-toggle"
+              type="button"
+              class="utility-btn"
+              data-i18n-title="header.toggleTheme"
+              title="Cambiar tema claro / oscuro"
+              aria-label="Cambiar tema"
+            >
+              <span class="theme-icon-sun" aria-hidden="true">☀</span>
+              <span class="theme-icon-moon" aria-hidden="true">☾</span>
+              <span id="theme-toggle-text" data-i18n="header.darkMode">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- MEF SSI Secondary Search & Quick Options Bar -->
+      <section class="ssi-options-bar" aria-label="Opciones de configuración y búsqueda">
+        <div class="ssi-options-header">
+          <span class="ssi-options-title" data-i18n="toolbar.optionsTitle">Opciones de extracción</span>
+          <div class="ssi-options-meta">
+            <span id="header-selected-summary" class="tabular-nums">0 campos · 0 CUIs</span>
+          </div>
+        </div>
+
+        <div class="ssi-options-controls">
+          <div class="ssi-search-group ssi-search-cui">
+            <input
+              id="quick-cui-input"
+              type="text"
+              class="ssi-input tabular-nums"
+              data-i18n-placeholder="toolbar.quickCuiPlaceholder"
+              placeholder="Cód. SNIP o CUI (ej. 2192834)"
+              maxlength="12"
+            />
+            <button
+              id="quick-cui-btn"
+              type="button"
+              class="ssi-navy-icon-btn"
+              data-i18n-title="toolbar.quickCuiAdd"
+              title="Agregar CUI rápido a la cola"
+              aria-label="Agregar CUI rápido"
+            >
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div class="ssi-search-group ssi-search-wide">
+            <input
+              id="field-filter-input"
+              type="text"
+              class="ssi-input"
+              data-i18n-placeholder="toolbar.filterFieldsPlaceholder"
+              placeholder="Filtrar secciones o tipos de dato..."
+            />
+            <button
+              id="field-filter-clear"
+              type="button"
+              class="ssi-navy-icon-btn"
+              data-i18n-title="toolbar.clearFilter"
+              title="Limpiar filtro"
+              aria-label="Limpiar filtro"
+            >
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div class="ssi-toolbar-actions">
+            <button id="summary-view-btn" type="button" class="ssi-ghost-action">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="3.5" y="2.5" width="13" height="15" rx="1.5" />
+                <path d="M6.5 7h7M6.5 10.5h7M6.5 14h4.5" stroke-linecap="round" />
+              </svg>
+              <span data-i18n="toolbar.summaryView">Vista Resumen</span>
+            </button>
+
+            <button id="impact-aws-btn" type="button" class="ssi-ghost-action">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M10 2.5a7.5 7.5 0 100 15 7.5 7.5 0 000-15z" />
+                <path d="M2.8 10h14.4M10 2.5c2 2.2 3 4.8 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.8-3-7.5s1-5.3 3-7.5z" />
+              </svg>
+              <span data-i18n="toolbar.awsImpact">AWS e Impacto Social</span>
+            </button>
+
+            <button id="scroll-config-btn" type="button" class="ssi-operator-btn">
+              <span data-i18n="toolbar.operatorConfig">Configuración de Extracción</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Workspace Container -->
+      <main class="workspace-container">
+        <!-- UX Guided 3-Step Workflow Strip -->
+        <nav class="workflow-steps-strip" aria-label="Flujo de uso">
+          <div class="workflow-step">
+            <span class="step-index tabular-nums">01</span>
+            <span class="step-text" data-i18n="workflow.step1">Elige las secciones y campos SSI a extraer</span>
+          </div>
+          <span class="step-sep" aria-hidden="true">/</span>
+          <div class="workflow-step">
+            <span class="step-index tabular-nums">02</span>
+            <span class="step-text" data-i18n="workflow.step2">Carga tu lista completa de CUIs (ej. 192 o más) por texto o Excel</span>
+          </div>
+          <span class="step-sep" aria-hidden="true">/</span>
+          <div class="workflow-step">
+            <span class="step-index tabular-nums">03</span>
+            <span class="step-text" data-i18n="workflow.step3">Inicia Playwright con cierre automático de alertas y exporta</span>
+          </div>
+        </nav>
+
+        <!-- Considerations Callout (Compacto para priorizar el área de trabajo) -->
+        <section class="considerations-box" aria-labelledby="considerations-heading">
+          <div class="considerations-header">
+            <h2 id="considerations-heading" data-i18n="considerations.title">Consideraciones:</h2>
+            <button
+              id="toggle-considerations"
+              type="button"
+              class="text-link-btn"
+              data-i18n="considerations.toggleHide"
+            >
+              Ocultar
+            </button>
+          </div>
+          <ul id="considerations-list" class="considerations-list">
+            <li data-i18n="considerations.item1">
+              Todas las secciones del SSI están habilitadas de forma directa sin requerir una consulta previa por CUI.
+            </li>
+            <li data-i18n="considerations.item2">
+              Seleccione las secciones y campos específicos que desea extraer con Playwright hacia Excel (.xlsx) o CSV.
+            </li>
+            <li data-i18n="considerations.item3">
+              El motor automatiza el cierre de alertas emergentes del portal MEF y gestiona tiempos de espera y reintentos ante lentitud del servidor estatal.
+            </li>
+            <li data-i18n="considerations.item4">
+              Soporta lotes completos (ej. 192, 500 o hasta 2,000 CUIs) mediante texto o Excel, con procesamiento concurrente y tabla paginada.
+            </li>
+          </ul>
+        </section>
+
+        <!-- Primary 2-Column Interactive Workspace -->
+        <div class="workspace-grid">
+          <!-- LEFT COLUMN: Accessible SSI Sections & Field Selectors -->
+          <section class="panel sections-panel" aria-labelledby="sections-panel-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="sections-panel-title" class="panel-title" data-i18n="sections.panelTitle">
+                  Secciones del SSI y Campos a Extraer
+                </h2>
+                <p class="panel-subtitle" data-i18n="sections.panelSubtitle">
+                  Acceda libremente a cada sección para elegir exactamente qué tipo de dato extraerá el scraper.
+                </p>
+              </div>
+              <div class="panel-header-actions">
+                <button id="preset-basic-btn" type="button" class="btn-secondary-sm" data-i18n="sections.presetBasic">
+                  Básico
+                </button>
+                <button id="preset-all-btn" type="button" class="btn-secondary-sm" data-i18n="sections.selectAll">
+                  Seleccionar todo
+                </button>
+                <button id="preset-clear-btn" type="button" class="btn-secondary-sm" data-i18n="sections.clearAll">
+                  Limpiar
+                </button>
+                <button id="expand-all-sections-btn" type="button" class="btn-outline-sm" data-i18n="sections.showAllMode">
+                  Ver todas
+                </button>
+              </div>
+            </div>
+
+            <!-- UX Mejora: Presets orientados a Impacto Ciudadano (1 clic) -->
+            <div class="citizen-presets-bar" aria-label="Perfiles rápidos de vigilancia ciudadana">
+              <span class="citizen-presets-label" data-i18n="sections.citizenPresetsLabel">
+                Vigilancia ciudadana (1 clic):
+              </span>
+              <button
+                id="preset-paralyzed-btn"
+                type="button"
+                class="btn-preset-chip"
+                data-i18n="sections.presetParalyzed"
+              >
+                Detectar Obras Paralizadas
+              </button>
+              <button
+                id="preset-overcost-btn"
+                type="button"
+                class="btn-preset-chip"
+                data-i18n="sections.presetOvercost"
+              >
+                Auditoría de Sobrecostos
+              </button>
+            </div>
+
+            <!-- Horizontal Navigation Tabs for all 8 SSI Sections -->
+            <nav id="section-tabs" class="section-tabs" aria-label="Secciones del SSI"></nav>
+
+            <!-- Active Section(s) Field Checkboxes Container -->
+            <div id="section-fields-container" class="section-fields-container"></div>
+          </section>
+
+          <!-- RIGHT COLUMN: Batch CUIs, Collapsible Advanced Config & Primary CTA -->
+          <aside class="sidebar-column">
+            <!-- Panel 1: Group CUI Input (Text or Excel) -->
+            <section class="panel" aria-labelledby="cui-panel-title">
+              <div class="panel-header compact">
+                <div>
+                  <h2 id="cui-panel-title" class="panel-title" data-i18n="cui.panelTitle">
+                    Carga Masiva de CUIs
+                  </h2>
+                  <p class="panel-subtitle" data-i18n="cui.panelSubtitle">
+                    Inserte listas completas (ej. 192+ CUIs) por texto o desde Excel.
+                  </p>
+                </div>
+                <span id="cui-queue-count" class="count-text tabular-nums">0 CUIs</span>
+              </div>
+
+              <div class="segmented-control" role="tablist">
+                <button
+                  id="tab-cui-text"
+                  type="button"
+                  class="segment-btn active"
+                  role="tab"
+                  aria-selected="true"
+                  data-i18n="cui.tabText"
+                >
+                  Por Texto
+                </button>
+                <button
+                  id="tab-cui-excel"
+                  type="button"
+                  class="segment-btn"
+                  role="tab"
+                  aria-selected="false"
+                  data-i18n="cui.tabExcel"
+                >
+                  Desde Excel
+                </button>
+              </div>
+
+              <!-- Mode A: Text Input -->
+              <div id="cui-mode-text" class="cui-mode-pane">
+                <label class="field-label" for="cui-textarea" data-i18n="cui.textareaLabel">
+                  Pegue los CUIs (uno por línea, o separados por comas o espacios)
+                </label>
+                <textarea
+                  id="cui-textarea"
+                  class="cui-textarea tabular-nums"
+                  rows="4"
+                  data-i18n-placeholder="cui.textareaPlaceholder"
+                  placeholder="2192834&#10;2451029, 2504118&#10;2318745"
+                ></textarea>
+                <div class="btn-row">
+                  <button id="add-cuis-text-btn" type="button" class="btn-navy-sm" data-i18n="cui.addTextBtn">
+                    Validar y agregar
+                  </button>
+                  <button id="load-sample-cuis-btn" type="button" class="btn-secondary-sm" data-i18n="cui.loadSampleBtn">
+                    Ejemplo (3)
+                  </button>
+                  <button id="load-batch-192-btn" type="button" class="btn-secondary-sm" data-i18n="cui.loadBatch192Btn">
+                    Lote (192 CUIs)
+                  </button>
+                  <button id="clear-cui-queue-btn" type="button" class="btn-secondary-sm" data-i18n="cui.clearQueueBtn">
+                    Vaciar
+                  </button>
+                </div>
+                <div id="cui-parse-feedback" class="inline-feedback" aria-live="polite"></div>
+              </div>
+
+              <!-- Mode B: Excel Upload -->
+              <div id="cui-mode-excel" class="cui-mode-pane hidden">
+                <div id="excel-dropzone" class="dropzone" tabindex="0">
+                  <input
+                    id="excel-file-input"
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    class="sr-only"
+                  />
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" />
+                    <path d="M14 2v6h6M9 15l6-4m-6 0l6 4" stroke-linecap="round" />
+                  </svg>
+                  <p class="dropzone-title" data-i18n="cui.dropzoneTitle">
+                    Arrastre su archivo .xlsx, .xls o .csv aquí
+                  </p>
+                  <p class="dropzone-sub" data-i18n="cui.dropzoneSub">
+                    o haga clic para seleccionar desde su equipo
+                  </p>
+                </div>
+
+                <div id="excel-column-mapper" class="excel-mapper hidden">
+                  <div class="mapper-row">
+                    <div class="mapper-field">
+                      <label for="excel-sheet-select" class="field-label" data-i18n="cui.sheetLabel">Hoja</label>
+                      <select id="excel-sheet-select" class="form-select"></select>
+                    </div>
+                    <div class="mapper-field">
+                      <label for="excel-col-select" class="field-label" data-i18n="cui.columnLabel">Columna de CUI</label>
+                      <select id="excel-col-select" class="form-select"></select>
+                    </div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="import-excel-cuis-btn" type="button" class="btn-navy-sm" data-i18n="cui.importExcelBtn">
+                      Importar CUIs detectados
+                    </button>
+                    <span id="excel-preview-count" class="muted-meta tabular-nums"></span>
+                  </div>
+                </div>
+
+                <div class="excel-template-row">
+                  <button id="download-template-btn" type="button" class="text-link-btn" data-i18n="cui.downloadTemplate">
+                    Descargar plantilla Excel (.xlsx)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Active Paginated Queue List -->
+              <div class="queue-list-wrapper">
+                <div class="queue-list-header">
+                  <span class="field-label" data-i18n="cui.queueListLabel">Cola actual de extracción</span>
+                  <input
+                    id="queue-filter-input"
+                    type="text"
+                    class="queue-filter-input tabular-nums"
+                    data-i18n-placeholder="cui.queueSearchPlaceholder"
+                    placeholder="Buscar CUI..."
+                  />
+                </div>
+                <div id="cui-queue-list" class="cui-queue-list"></div>
+                <div id="cui-queue-pagination" class="queue-pagination hidden">
+                  <button id="queue-prev-btn" type="button" class="btn-secondary-sm">‹</button>
+                  <span id="queue-page-label" class="muted-meta tabular-nums">1 / 1</span>
+                  <button id="queue-next-btn" type="button" class="btn-secondary-sm">›</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Primary Start Extraction CTA (Elevado sobre opciones avanzadas para acceso inmediato) -->
+            <div class="start-action-bar">
+              <button id="start-extraction-btn" type="button" class="btn-primary-cta">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"
+                  />
+                </svg>
+                <span data-i18n="actions.startExtraction">Iniciar extracción</span>
+              </button>
+
+              <button id="stop-extraction-btn" type="button" class="btn-danger-cta hidden">
+                <span data-i18n="actions.stopExtraction">Detener</span>
+              </button>
+            </div>
+
+            <!-- Panel 2: Playwright Alert Handling & Collapsible Advanced Options (Ley de Hick) -->
+            <section id="scraper-config-panel" class="panel" aria-labelledby="config-panel-title">
+              <div class="panel-header compact">
+                <div>
+                  <h2 id="config-panel-title" class="panel-title" data-i18n="config.panelTitle">
+                    Tolerancia, Alertas y Playwright
+                  </h2>
+                  <p class="panel-subtitle" data-i18n="config.panelSubtitle">
+                    Ajustes para lentitud del portal estatal y cierre automático de avisos.
+                  </p>
+                </div>
+              </div>
+
+              <div class="config-form">
+                <label class="checkbox-card">
+                  <input id="auto-dismiss-alerts" type="checkbox" checked />
+                  <div>
+                    <span class="checkbox-title" data-i18n="config.autoAlertsTitle">
+                      Cerrar alertas emergentes automáticamente
+                    </span>
+                    <span class="checkbox-desc" data-i18n="config.autoAlertsDesc">
+                      Detecta y cierra modales SSI, diálogos JS y avisos bloqueantes por cada CUI.
+                    </span>
+                  </div>
+                </label>
+
+                <details class="advanced-details">
+                  <summary class="advanced-summary" data-i18n="config.advancedSummary">
+                    Opciones avanzadas de red y concurrencia
+                  </summary>
+                  <div class="advanced-body">
+                    <div class="form-group">
+                      <label class="field-label" for="scrape-target-select" data-i18n="config.targetLabel">
+                        Origen de extracción
+                      </label>
+                      <select id="scrape-target-select" class="form-select">
+                        <option value="mef" data-i18n="config.targetMef">
+                          MEF Oficial (ofi5.mef.gob.pe/ssi/)
+                        </option>
+                        <option value="local" data-i18n="config.targetLocal">
+                          Entorno de Prueba SSI Local (Playwright Real)
+                        </option>
+                      </select>
+                    </div>
+
+                    <div class="numeric-grid-4">
+                      <div class="form-group">
+                        <label class="field-label" for="timeout-seconds-input" data-i18n="config.timeoutLabel">
+                          Espera (seg)
+                        </label>
+                        <input
+                          id="timeout-seconds-input"
+                          type="number"
+                          class="form-input tabular-nums"
+                          min="10"
+                          max="180"
+                          value="45"
+                        />
+                      </div>
+
+                      <div class="form-group">
+                        <label class="field-label" for="max-retries-input" data-i18n="config.retriesLabel">
+                          Reintentos
+                        </label>
+                        <input
+                          id="max-retries-input"
+                          type="number"
+                          class="form-input tabular-nums"
+                          min="0"
+                          max="5"
+                          value="3"
+                        />
+                      </div>
+
+                      <div class="form-group">
+                        <label class="field-label" for="retry-delay-input" data-i18n="config.delayLabel">
+                          Pausa (seg)
+                        </label>
+                        <input
+                          id="retry-delay-input"
+                          type="number"
+                          class="form-input tabular-nums"
+                          min="1"
+                          max="15"
+                          value="2"
+                        />
+                      </div>
+
+                      <div class="form-group">
+                        <label class="field-label" for="concurrency-input" data-i18n="config.concurrencyLabel">
+                          Paralelo
+                        </label>
+                        <input
+                          id="concurrency-input"
+                          type="number"
+                          class="form-input tabular-nums"
+                          min="1"
+                          max="5"
+                          value="2"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <!-- Panel 3: Custom Tab Icon (Colapsado por defecto para reducir ruido visual) -->
+            <details class="panel panel-collapsible">
+              <summary class="panel-collapsible-summary">
+                <span class="panel-title-sm" data-i18n="favicon.panelTitle">
+                  Personalizar Icono de Pestaña (Logo PNG / JPG)
+                </span>
+              </summary>
+              <div class="panel-collapsible-body">
+                <p class="panel-subtitle" data-i18n="favicon.panelSubtitle">
+                  Personalice el ícono que aparece en la pestaña del navegador.
+                </p>
+                <div class="favicon-row">
+                  <div class="favicon-preview-box">
+                    <img id="favicon-preview-img" src="logo.png" alt="Icono de pestaña actual" width="36" height="36" />
+                  </div>
+                  <div class="favicon-actions">
+                    <label for="favicon-file-input" class="btn-secondary-sm file-btn" data-i18n="favicon.uploadBtn">
+                      Subir PNG o JPG
+                    </label>
+                    <input
+                      id="favicon-file-input"
+                      type="file"
+                      accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+                      class="sr-only"
+                    />
+                    <button id="favicon-reset-btn" type="button" class="text-link-btn" data-i18n="favicon.resetBtn">
+                      Restaurar logo.png
+                    </button>
+                  </div>
+                </div>
+                <div id="favicon-feedback" class="inline-feedback" aria-live="polite"></div>
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <!-- Bottom Section: Extraction Progress, Playwright Log & Paginated Results Data Grid -->
+        <section class="panel results-panel" aria-labelledby="results-panel-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="results-panel-title" class="panel-title" data-i18n="results.panelTitle">
+                Monitor de Extracción y Resultados
+              </h2>
+              <p class="panel-subtitle" data-i18n="results.panelSubtitle">
+                Seguimiento en vivo de alertas cerradas, reintentos y tabla consolidada de datos extraídos.
+              </p>
+            </div>
+
+            <div class="export-actions">
+              <button
+                id="retry-failed-btn"
+                type="button"
+                class="btn-outline-sm hidden"
+                data-i18n="results.retryFailed"
+              >
+                Reintentar fallidos
+              </button>
+              <button id="export-xlsx-btn" type="button" class="btn-navy-sm" disabled data-i18n="results.exportExcel">
+                Exportar Excel (.xlsx)
+              </button>
+              <button id="export-csv-btn" type="button" class="btn-secondary-sm" disabled data-i18n="results.exportCsv">
+                Exportar CSV
+              </button>
+              <button id="export-python-config-btn" type="button" class="btn-outline-sm" data-i18n="results.exportConfig">
+                Exportar JSON (Python)
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Metrics Row (incluye ETA) -->
+          <div class="metrics-strip metrics-strip-6">
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="results.metricProcessed">Procesados</span>
+              <span id="metric-processed" class="metric-value tabular-nums">0 / 0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="results.metricSuccess">Exitosos</span>
+              <span id="metric-success" class="metric-value text-success tabular-nums">0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="results.metricAlerts">Alertas cerradas</span>
+              <span id="metric-alerts" class="metric-value tabular-nums">0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="results.metricRetries">Reintentos</span>
+              <span id="metric-retries" class="metric-value text-warning tabular-nums">0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="results.metricErrors">Errores</span>
+              <span id="metric-errors" class="metric-value text-danger tabular-nums">0</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="results.metricEta">Tiempo est.</span>
+              <span id="metric-eta" class="metric-value tabular-nums">--</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="extraction-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+
+          <!-- Execution Log Console -->
+          <div class="log-section">
+            <div class="log-header">
+              <span class="field-label" data-i18n="results.logTitle">Registro de ejecución Playwright</span>
+              <button id="clear-log-btn" type="button" class="text-link-btn" data-i18n="results.clearLog">
+                Limpiar registro
+              </button>
+            </div>
+            <div id="extraction-log" class="extraction-log" aria-live="polite"></div>
+          </div>
+
+          <!-- Results Filter & Pagination Controls -->
+          <div class="results-table-toolbar">
+            <input
+              id="results-search-input"
+              type="text"
+              class="form-input results-search"
+              data-i18n-placeholder="results.searchPlaceholder"
+              placeholder="Buscar por CUI, nombre de inversión o estado..."
+            />
+
+            <div id="results-pagination-bar" class="results-pagination-bar hidden">
+              <span id="results-range-label" class="muted-meta tabular-nums"></span>
+              <select id="results-page-size" class="form-select page-size-select" aria-label="Filas por página">
+                <option value="25">25 / pág</option>
+                <option value="50">50 / pág</option>
+                <option value="100">100 / pág</option>
+                <option value="500">500 / pág</option>
+              </select>
+              <button id="results-prev-btn" type="button" class="btn-secondary-sm">‹</button>
+              <span id="results-page-label" class="muted-meta tabular-nums">1 / 1</span>
+              <button id="results-next-btn" type="button" class="btn-secondary-sm">›</button>
+            </div>
+          </div>
+
+          <div id="results-table-container" class="table-scroll">
+            <div id="results-empty-state" class="empty-state">
+              <p class="empty-title" data-i18n="results.emptyTitle">Sin extracciones ejecutadas</p>
+              <p class="empty-desc" data-i18n="results.emptyDesc">
+                Seleccione al menos un campo en las secciones SSI, agregue uno o más CUIs y presione "Iniciar extracción".
+              </p>
+            </div>
+            <table id="results-table" class="data-table hidden">
+              <thead id="results-thead"></thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Clean Institutional Footer -->
+      <footer class="mef-footer">
+        <div class="mef-footer-inner">
+          <span data-i18n="footer.caption">
+            Plataforma de código abierto (GitHub) · Desplegable en Capa Gratuita AWS · Datos públicos MEF
+          </span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <a href="/mock-ssi" target="_blank" rel="noopener noreferrer" data-i18n="footer.testTargetLink">
+            Abrir página de prueba SSI
+          </a>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <button id="footer-aws-impact-btn" type="button" class="text-link-btn" data-i18n="toolbar.awsImpact">
+            AWS e Impacto Social
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Summary Modal (Vista Resumen) -->
+    <div id="summary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="summary-modal-title" class="modal-title" data-i18n="modal.summaryTitle">
+            Vista Resumen de Extracción
+          </h3>
+          <button id="summary-modal-close" type="button" class="modal-close-btn" aria-label="Cerrar">×</button>
+        </div>
+        <div id="summary-modal-body" class="modal-body"></div>
+        <div class="modal-footer">
+          <button id="summary-modal-ok" type="button" class="btn-navy-sm" data-i18n="modal.close">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AWS Free Tier & Social Impact Modal -->
+    <div id="aws-impact-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aws-impact-modal-title">
+      <div class="modal-dialog modal-wide">
+        <div class="modal-header">
+          <h3 id="aws-impact-modal-title" class="modal-title" data-i18n="awsModal.title">
+            Arquitectura Gratuita en AWS e Impacto Social Comunitario
+          </h3>
+          <button id="aws-impact-close" type="button" class="modal-close-btn" aria-label="Cerrar">×</button>
+        </div>
+        <div class="modal-body aws-impact-body">
+          <section class="info-block">
+            <h4 data-i18n="awsModal.awsHeading">Servicios de AWS para Despliegue Gratuito con Link Público</h4>
+            <p class="info-lead" data-i18n="awsModal.awsLead">
+              Esta arquitectura permite publicar el código en un repositorio público de GitHub y habilitar acceso público HTTPS sin costo utilizando la Capa Gratuita (Free Tier / Always Free) de AWS:
+            </p>
+            <table class="data-table info-table">
+              <thead>
+                <tr>
+                  <th data-i18n="awsModal.colService">Servicio AWS</th>
+                  <th data-i18n="awsModal.colRole">Función en la Plataforma</th>
+                  <th data-i18n="awsModal.colFreeTier">Capa Gratuita</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Amazon S3 + CloudFront / AWS Amplify</strong></td>
+                  <td data-i18n="awsModal.s3Desc">Aloja el frontend puro (HTML/CSS/JS) conectado a GitHub y entrega el link público HTTPS global.</td>
+                  <td data-i18n="awsModal.s3Free">1 TB/mes saliente y 10M solicitudes Always Free</td>
+                </tr>
+                <tr>
+                  <td><strong>AWS Certificate Manager (ACM)</strong></td>
+                  <td data-i18n="awsModal.acmDesc">Emite certificados SSL/TLS públicos para navegar de forma segura en cualquier navegador.</td>
+                  <td data-i18n="awsModal.acmFree">Certificados públicos gratuitos</td>
+                </tr>
+                <tr>
+                  <td><strong>Amazon EC2 (t2.micro / t3.micro) o AWS Lambda</strong></td>
+                  <td data-i18n="awsModal.computeDesc">Ejecuta el backend Python + Playwright (Chromium headless) para extraer lotes de 192+ CUIs con cierre automático de alertas.</td>
+                  <td data-i18n="awsModal.computeFree">Créditos Free Plan + Lambda 1M req / 400k GB-seg Always Free</td>
+                </tr>
+                <tr>
+                  <td><strong>Amazon SQS + DynamoDB + S3 Resultados</strong></td>
+                  <td data-i18n="awsModal.sqsDesc">Encola lotes grandes de CUIs, guarda el historial y almacena el Excel (.xlsx) resultante.</td>
+                  <td data-i18n="awsModal.sqsFree">SQS: 1M mensajes/mes · DynamoDB: 25 GB Always Free</td>
+                </tr>
+                <tr>
+                  <td><strong>Amazon CloudWatch + AWS IAM</strong></td>
+                  <td data-i18n="awsModal.cwDesc">Registra logs de reintentos/alertas del portal MEF y gestiona permisos mínimos de ejecución.</td>
+                  <td data-i18n="awsModal.cwFree">5 GB de logs Always Free · IAM sin costo</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="info-block">
+            <h4 data-i18n="awsModal.impactHeading">Impacto Social en Beneficio de la Comunidad</h4>
+            <ul class="impact-list">
+              <li data-i18n="awsModal.impact1">
+                <strong>Vigilancia ciudadana y transparencia activa:</strong> Empodera a juntas vecinales, comités de obra, municipalidades y periodistas para fiscalizar cientos de inversiones públicas (ej. 192 obras de agua, colegios y salud) en minutos.
+              </li>
+              <li data-i18n="awsModal.impact2">
+                <strong>Detección temprana de obras paralizadas:</strong> Permite cruzar en un solo Excel el avance físico (Formato 12-B), la ejecución financiera (SIAF) y las variaciones de costo (Formato 08-A) para alertar brechas antes del abandono de proyectos.
+              </li>
+              <li data-i18n="awsModal.impact3">
+                <strong>Inclusión lingüística intercultural:</strong> Al ofrecer traducción completa al Runasimi (Quechua) y Aymar aru (Aymara), acerca el control de la inversión pública a comunidades andinas y organizaciones locales.
+              </li>
+              <li data-i18n="awsModal.impact4">
+                <strong>Acceso libre sin barreras técnicas:</strong> Al ser código abierto en GitHub y accesible por un enlace gratuito en AWS, municipios rurales y ciudadanos sin licencias costosas obtienen datos listos para tomar decisiones.
+              </li>
+            </ul>
+          </section>
+        </div>
+        <div class="modal-footer">
+          <button id="aws-impact-ok" type="button" class="btn-navy-sm" data-i18n="modal.close">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pure Vanilla JS i18n Dictionaries + Engine + App Logic (No frameworks) -->
+    <script src="i18n/es.js"></script>
+    <script src="i18n/en.js"></script>
+    <script src="i18n/qu.js"></script>
+    <script src="i18n/ay.js"></script>
+    <script src="i18n.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
